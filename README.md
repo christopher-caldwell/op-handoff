@@ -65,4 +65,4 @@ Vault separation limits each token’s access in 1Password. Processes running un
 
 ## Develop and release
 
-The supported package build runs locally on an Apple Silicon Mac with Go 1.27.5 and the Xcode Command Line Tools. The [release runbook](RELEASING.md) covers the build, acceptance checks, plain runner options, and GitHub publication. The fixture command is for development tests. The release archive contains the production binary, installation instructions, and third party notices.
+Build locally on an Apple Silicon Mac with Go 1.27.5 and the Xcode Command Line Tools. Run `scripts/release.sh prepare` to build and check the archive. The [release runbook](RELEASING.md) covers the acceptance checks and how to publish the prepared files to GitHub. The archive contains the binary, installation instructions, and license notices.

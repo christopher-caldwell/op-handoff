@@ -1,84 +1,42 @@
 # Releasing op-local
 
-## Build host and CI
+## Build host
 
-The supported build runs on an Apple Silicon Mac with Go 1.27.5 and the Xcode Command Line Tools. The 1Password SDK uses CGO to build the desktop integration. The package script targets macOS 13 and uses `codesign` and `otool` to verify the result. Build and run the macOS smoke tests locally. The package script needs neither 1Password credentials nor a Developer ID certificate.
+Build on your Apple Silicon Mac with Go 1.27.5 and the Xcode Command Line Tools. The SDK uses CGO for desktop integration, and the archive is verified with `codesign` and `otool`. Packaging needs no 1Password token or Developer ID certificate. The release ships a macOS arm64 archive and its SHA-256 file.
 
-A standard Ubuntu runner can check archive contents and checksums or upload assets already built and verified on the Mac. The current build requires the macOS SDK and Apple tools. Linux builds for this macOS target would need a Darwin C toolchain and independent verification on macOS. This route has yet to be tested. No GitHub Actions runner is needed for the local build and manual release below.
+Use the local `scripts/release.sh` workflow. GitHub hosts the repository and its release assets.
 
-## Preflight for a public repo
+## Before the first public push
 
-- Confirm the GitHub owner and repository name, the project license, and the commit identities you intend to publish. This checkout contains a non `noreply` commit email and has no project license. If a license is added, include its required notices in the installed archive before issuing its final checksum.
-- Review the source and the Git history for credentials, private vault and item IDs, personal account selectors, and local paths. Private lookups, Keychain tokens, test state, toolchains, and build caches belong outside the published tree. `dist/` is for release assets.
-- Confirm `VERSION` and the [release notes](docs/releases/0.1.0.md). Complete the acceptance checks below and record the build commit and digest. Sign only disposable files for acceptance. The signing identities for the apps are specific to those apps.
+- Confirm the GitHub owner, repository name, project license, and commit identities you intend to publish. Review any commit email addresses. Put the approved project terms in `LICENSE` so the package can include them.
+- Review tracked files and history for credentials, vault and item IDs, account selectors, and private paths. Keep Keychain tokens, private lookups, test state, toolchains, and build caches outside the public tree. The assets in `dist/` are uploaded separately.
+- Set `VERSION`, update the install example in `README.md`, and add `docs/releases/<version>.md`. Record the acceptance checks for the binary you plan to publish.
 
-## Build and verify on the local Mac
+## Prepare on your Mac
 
-Run from the clean source checkout. The first command uses a disposable Keychain file.
-
-```bash
-OP_LOCAL_KEYCHAIN_TEST=1 go test -count=1 ./...
-```
+From the clean repository root:
 
 ```bash
-scripts/package.sh
+scripts/release.sh prepare
 ```
 
-The script runs Go vet and tests, builds the binary, creates a reproducible archive and its SHA-256 file under `dist/`, and smoke tests the extracted binary with an empty `PATH`. It uses `VERSION` when called without an argument. Keep both files together and record the source commit shown by the script. A rebuild uses the same Go and Command Line Tools versions for reproducible output.
+This runs the Go checks, builds and verifies the archive, and saves the tested commit and two asset hashes in a preparation receipt under `dist/`. It uses `VERSION` and leaves GitHub untouched. Retain the receipt, archive, and checksum until the release is verified. If source or assets change, run preparation again.
 
-## Publish the approved candidate
-
-These steps apply once the source, license, and public destination are approved. Use the same shell for the commands below. Assign the approved `OWNER/REPO` and use the exact Git commit recorded by the build. If an annotated release tag already exists, inspect its commit and use it only if it matches the approved build.
+The native token storage test uses a disposable Keychain file. Run it from the Mac when reviewing changes to token enrollment.
 
 ```bash
-repo='OWNER/REPO'
-release_commit='APPROVED_BUILD_COMMIT'
-version=$(cat VERSION)
-tag="v$version"
-asset="op-local_${version}_darwin_arm64.tar.gz"
+OP_LOCAL_KEYCHAIN_TEST=1 go test -count=1 ./internal/keychain
 ```
 
-If this is the first release and the approved repository has yet to be created:
+## Publish the prepared files
+
+Create or select the approved public repository and check that `origin` points to it. Push the reviewed release commit to `origin/main`. Keep that commit checked out on the Mac and run this only when the release is authorized:
 
 ```bash
-gh repo create "$repo" --public --source=. --remote=origin
+scripts/release.sh publish OWNER/REPO
 ```
 
-After checking `git remote get-url origin`, tag the approved build and push the exact default branch and tag together.
-
-```bash
-test "$(git rev-parse HEAD)" = "$release_commit" &&
-  git tag -a "$tag" -m "op-local $version" &&
-  git push --atomic origin HEAD:refs/heads/main "refs/tags/$tag"
-```
-
-Create a draft that requires the pushed tag and includes both assets.
-
-```bash
-gh release create "$tag" "dist/$asset" "dist/$asset.sha256" --repo "$repo" --draft --verify-tag --notes-file "docs/releases/$version.md"
-```
-
-Before publishing, read the draft details and compare the downloaded bytes to the verified package. Reuse an existing draft if its tag and assets match the candidate. Resolve conflicts before publishing.
-
-```bash
-gh release view "$tag" --repo "$repo" --json isDraft,tagName,assets,url
-```
-
-```bash
-download=$(mktemp -d)
-gh release download "$tag" --repo "$repo" --dir "$download" --pattern "$asset" --pattern "$asset.sha256" &&
-  cmp "dist/$asset" "$download/$asset" &&
-  cmp "dist/$asset.sha256" "$download/$asset.sha256" &&
-  (cd "$download" && shasum -a 256 -c "$asset.sha256")
-```
-
-Publish after those comparisons pass.
-
-```bash
-gh release edit "$tag" --repo "$repo" --draft=false --latest --verify-tag
-```
-
-Confirm the released tag and asset names, then use a signed out browser or an anonymous download to check that both assets are public. Compare the downloaded bytes and run `scripts/verify.sh` against the downloaded archive on the Mac. Keep published assets and tags fixed. If a published binary needs a change, issue a new version. [GitHub release documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository?tool=cli)
+The command verifies the archive and receipt, requires the project license inside the archive, and checks the remote `main` commit. It creates or checks the tag, opens a draft, verifies the assets it uploads, then publishes and downloads the assets through their public URLs. It compares the downloaded files to the prepared copy. If a run is interrupted, rerun the same command with the original files and commit. An existing draft can resume with matching assets. A published release is verified without replacing its assets. Resolve tag or asset conflicts before continuing. [GitHub release documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository?tool=cli)
 
 ## Acceptance before first use
 

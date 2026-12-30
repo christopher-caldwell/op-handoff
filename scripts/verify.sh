@@ -9,7 +9,8 @@ name="op-local_${version}_darwin_arm64"
 
 (cd "$(dirname "$archive")" && shasum -a 256 -c "$(basename "$archive").sha256")
 expected=$(printf '%s\n' "$name" "$name/INSTALL.md" "$name/THIRD_PARTY_LICENSES" "$name/op-local")
-[[ "$(tar -tzf "$archive" | sed 's:/$::')" == "$expected" ]] || die "unexpected archive contents"
+actual=$(tar -tzf "$archive" | sed 's:/$::')
+[[ "$actual" == "$expected" || "$actual" == "$expected"$'\n'"$name/LICENSE" ]] || die "unexpected archive contents"
 
 work=$(mktemp -d "$(dirname "$archive")/.verify.XXXXXX")
 trap 'rm -rf "$work"' EXIT

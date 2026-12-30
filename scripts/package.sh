@@ -57,10 +57,14 @@ codesign --verify --strict "dist/$name/op-local"
 # Fixed order, owner and timestamps make the archive reproducible.
 chmod 0755 "dist/$name" "dist/$name/op-local"
 chmod 0644 "dist/$name/INSTALL.md" "dist/$name/THIRD_PARTY_LICENSES"
+files=("$name" "$name/INSTALL.md" "$name/THIRD_PARTY_LICENSES" "$name/op-local")
+if [[ -f LICENSE ]]; then
+  install -m 0644 LICENSE "dist/$name/LICENSE"
+  files+=("$name/LICENSE")
+fi
 TZ=UTC touch -t 202601010000 "dist/$name"/* "dist/$name"
 (cd dist && COPYFILE_DISABLE=1 tar --format ustar --uid 0 --gid 0 --uname root --gname wheel \
-  --no-mac-metadata --no-xattrs --no-recursion -cf - \
-  "$name" "$name/INSTALL.md" "$name/THIRD_PARTY_LICENSES" "$name/op-local" | gzip -n -9 > "$name.tar.gz")
+  --no-mac-metadata --no-xattrs --no-recursion -cf - "${files[@]}" | gzip -n -9 > "$name.tar.gz")
 (cd dist && shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256")
 rm -rf "dist/$name"
 
