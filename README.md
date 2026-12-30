@@ -7,10 +7,10 @@ Fetch a signing key from 1Password when a release needs it, or give an agent acc
 The release archive targets Apple Silicon and macOS 13 or later. Download the archive and its `.sha256` file from the same GitHub release. The installed CLI runs without `op`, Go, Python, or Homebrew.
 
 ```bash
-shasum -a 256 -c op-local_0.1.0_darwin_arm64.tar.gz.sha256 &&
-  tar -xzf op-local_0.1.0_darwin_arm64.tar.gz &&
+shasum -a 256 -c op-local_0.0.1_darwin_arm64.tar.gz.sha256 &&
+  tar -xzf op-local_0.0.1_darwin_arm64.tar.gz &&
   mkdir -p "$HOME/.local/bin" &&
-  install -m 0755 op-local_0.1.0_darwin_arm64/op-local "$HOME/.local/bin/op-local" &&
+  install -m 0755 op-local_0.0.1_darwin_arm64/op-local "$HOME/.local/bin/op-local" &&
   "$HOME/.local/bin/op-local" version
 ```
 
@@ -65,4 +65,4 @@ Vault separation limits each token’s access in 1Password. Processes running un
 
 ## Develop and release
 
-Build locally on an Apple Silicon Mac with Go 1.27.5 and the Xcode Command Line Tools. Run `scripts/release.sh prepare` to build and check the archive. The [release runbook](RELEASING.md) covers the acceptance checks and how to publish the prepared files to GitHub. The archive contains the binary, installation instructions, and license notices.
+Build locally on an Apple Silicon Mac with Go 1.27.5 and the Xcode Command Line Tools. Run `just release-prepare` to build and check the current version. An authorized `just release` cuts or resumes the public release. The [release runbook](RELEASING.md) covers the acceptance checks and how to publish the prepared files to GitHub. The archive contains the binary, installation instructions, and license notices.

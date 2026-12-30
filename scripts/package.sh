@@ -15,6 +15,12 @@ done
 die() { echo "package: $*" >&2; exit 1; }
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || die "invalid version"
 [[ "$(uname -sm)" == "Darwin arm64" ]] || die "build on an Apple Silicon Mac"
+export GOTOOLCHAIN=local
+if [[ -x .toolchain/go/bin/go && "$(.toolchain/go/bin/go version | awk '{print $3}')" == go1.27.5 ]]; then
+  export GOROOT="$PWD/.toolchain/go" GOPATH="$PWD/.toolchain/gopath"
+  export GOCACHE="$PWD/.toolchain/gocache" GOMODCACHE="$PWD/.toolchain/gopath/pkg/mod"
+  export PATH="$GOROOT/bin:$PATH"
+fi
 [[ "$(go env GOVERSION)" == "go1.27.5" ]] || die "Go 1.27.5 is required"
 if [[ -z "$allow_dirty" ]]; then
   [[ -z "$(git status --porcelain)" ]] || die "commit changes first (or pass --allow-dirty)"

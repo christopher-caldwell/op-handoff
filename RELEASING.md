@@ -4,23 +4,29 @@
 
 Build on your Apple Silicon Mac with Go 1.27.5 and the Xcode Command Line Tools. The SDK uses CGO for desktop integration, and the archive is verified with `codesign` and `otool`. Packaging needs no 1Password token or Developer ID certificate. The release ships a macOS arm64 archive and its SHA-256 file.
 
-Use the local `scripts/release.sh` workflow. GitHub hosts the repository and its release assets.
+Run releases with `just` on your Mac. GitHub hosts the repository and its release assets.
 
 ## Before the first public push
 
 - Confirm the GitHub owner, repository name, project license, and commit identities you intend to publish. Review any commit email addresses. Put the approved project terms in `LICENSE` so the package can include them.
 - Review tracked files and history for credentials, vault and item IDs, account selectors, and private paths. Keep Keychain tokens, private lookups, test state, toolchains, and build caches outside the public tree. The assets in `dist/` are uploaded separately.
-- Set `VERSION`, update the install example in `README.md`, and add `docs/releases/<version>.md`. Record the acceptance checks for the binary you plan to publish.
+- `0.0.0` is the development version. The first public candidate is `v0.0.1`. Its notes are in [docs/releases/0.0.1.md](docs/releases/0.0.1.md). Record acceptance for the exact binary you plan to publish.
 
 ## Prepare on your Mac
 
 From the clean repository root:
 
 ```bash
-scripts/release.sh prepare
+just release-prepare
 ```
 
-This runs the Go checks, builds and verifies the archive, and saves the tested commit and two asset hashes in a preparation receipt under `dist/`. It uses `VERSION` and leaves GitHub untouched. Retain the receipt, archive, and checksum until the release is verified. If source or assets change, run preparation again.
+This runs the Go checks, builds and verifies the archive, and saves the tested commit and two asset hashes in a preparation receipt under `dist/`. Pass a version to preview it without changing `VERSION` or touching GitHub.
+
+```bash
+just release-prepare 0.0.1
+```
+
+The publication recipe prepares again if the version commit differs from the preview commit. Retain the receipt, archive, and checksum until publication is verified.
 
 The native token storage test uses a disposable Keychain file. Run it from the Mac when reviewing changes to token enrollment.
 
@@ -30,13 +36,21 @@ OP_LOCAL_KEYCHAIN_TEST=1 go test -count=1 ./internal/keychain
 
 ## Publish the prepared files
 
-Create or select the approved public repository and check that `origin` points to it. Push the reviewed release commit to `origin/main`. Keep that commit checked out on the Mac and run this only when the release is authorized:
+The first release needs a public GitHub `origin`, the approved license, and a reviewed commit on `origin/main`. On the Mac, start from a clean `main`. When the maintainer says to cut a release, run:
 
 ```bash
-scripts/release.sh publish OWNER/REPO
+just release
 ```
 
-The command verifies the archive and receipt, requires the project license inside the archive, and checks the remote `main` commit. It creates or checks the tag, opens a draft, verifies the assets it uploads, then publishes and downloads the assets through their public URLs. It compares the downloaded files to the prepared copy. If a run is interrupted, rerun the same command with the original files and commit. An existing draft can resume with matching assets. A published release is verified without replacing its assets. Resolve tag or asset conflicts before continuing. [GitHub release documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository?tool=cli)
+The recipe chooses the next patch. Pass an explicit version when the maintainer specifies one or approves a different bump.
+
+```bash
+just release 0.0.1
+```
+
+The recipe commits the version bump, generates basic release notes when needed, builds and verifies the archive locally, and pushes the tested version commit. It checks the tag, uploads to a draft, verifies what GitHub received, publishes, and checks the public downloads. The command prints the chosen version and release URL.
+
+For a retry, leave the original archive, receipt, and `dist/.release-in-progress` in place. Rerun `just release` from the same release commit. The recipe resumes the pending version and checks any existing assets against the prepared files. Once the public assets are verified, the checkpoint is cleared. A process killed before cleanup can leave `dist/.cut-release-lock`. Check that no release process is running before clearing that directory. Resolve a conflicting tag or asset before retrying. [GitHub release documentation](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository?tool=cli)
 
 ## Acceptance before first use
 
@@ -49,7 +63,7 @@ Record the commit and archive SHA-256 for the exact binary under test. A package
 
 Record fixture tests and live 1Password tests separately. Once both apps accept the integration on their release branches, use the next authorized releases to verify normal build gates, public downloads, and the updaters.
 
-### macOS arm64 0.1.0 acceptance record
+### Unpublished macOS arm64 0.1.0 preview acceptance
 
 Tested build `11a0e62` with archive SHA-256 `0582f766633261da44da856b88ece112e44f68e845c91fa39e28ec61c891265e`.
 

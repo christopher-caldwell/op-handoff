@@ -5,18 +5,19 @@ cd "$(dirname "$0")/.."
 
 die() { echo "release: $*" >&2; exit 1; }
 usage() {
-  echo 'Usage: scripts/release.sh prepare | publish OWNER/REPO'
+  echo 'Usage: scripts/release.sh prepare [version] | publish OWNER/REPO'
   echo 'Prepare builds on this Mac. Publish uses the prepared files and opens or resumes a GitHub draft.'
 }
 
 case "${1:-}" in
-  prepare) [[ $# == 1 ]] || die 'prepare takes no arguments' ;;
+  prepare) [[ $# -le 2 ]] || die 'prepare takes at most one version' ;;
   publish) [[ $# == 2 && $2 =~ ^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$ ]] || die 'publish needs OWNER/REPO' ;;
   -h|--help) usage; exit 0 ;;
   *) usage >&2; exit 2 ;;
 esac
 
 version=$(cat VERSION)
+if [[ $1 == prepare && -n ${2:-} ]]; then version=$2; fi
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'VERSION must be MAJOR.MINOR.PATCH'
 tag="v$version"
 artifact="op-local_${version}_darwin_arm64.tar.gz"
@@ -37,6 +38,7 @@ if [[ $1 == prepare ]]; then
 fi
 
 repo=$2
+[[ $version != 0.0.0 ]] || die '0.0.0 is reserved for development'
 notes="docs/releases/$version.md"
 [[ -s LICENSE && -s "$notes" ]] || die 'add the approved project LICENSE and release notes first'
 [[ -s "$receipt" ]] || die 'run scripts/release.sh prepare first'
