@@ -42,7 +42,7 @@ The first release needs a public GitHub `origin`, the approved license, and a re
 just release
 ```
 
-The recipe chooses the next patch. Pass an explicit version when the maintainer specifies one or approves a different bump.
+The recipe chooses the next patch. Review the changes and pass an explicit version when they warrant a larger bump or the maintainer specifies one.
 
 ```bash
 just release 0.0.1

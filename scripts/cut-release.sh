@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 die() { echo "cut release: $*" >&2; exit 1; }
 [[ $# -le 1 ]] || die 'usage: scripts/cut-release.sh [MAJOR.MINOR.PATCH]'
 requested=${1:-}
+requested=${requested#v}
 version_pattern='^(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})\.(0|[1-9][0-9]{0,8})$'
 version_key() { local a b c; IFS=. read -r a b c <<< "$1"; printf '%09d%09d%09d' "$a" "$b" "$c"; }
 next_patch() { local a b c; IFS=. read -r a b c <<< "$1"; printf '%s.%s.%d' "$a" "$b" "$((c + 1))"; }

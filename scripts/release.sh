@@ -17,7 +17,7 @@ case "${1:-}" in
 esac
 
 version=$(cat VERSION)
-if [[ $1 == prepare && -n ${2:-} ]]; then version=$2; fi
+if [[ $1 == prepare && -n ${2:-} ]]; then version=${2#v}; fi
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'VERSION must be MAJOR.MINOR.PATCH'
 tag="v$version"
 artifact="op-local_${version}_darwin_arm64.tar.gz"
