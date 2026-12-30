@@ -20,14 +20,15 @@ bin="$work/x/$name/op-local"
 run() { (cd "$work/home" && env -i HOME="$work/home" TMPDIR="$work/tmp" PATH=/nonexistent "$bin" "$@"); }
 
 [[ "$(run version)" == "op-local $version" ]] || die "version mismatch"
-run help | grep -q 'op-local guide' || die "help does not mention the guide"
+help=$(run help)
+[[ $help == *'op-local guide'* ]] || die "help does not mention the guide"
 pages=0
 while read -r id; do
   run guide $id >/dev/null || die "guide page missing: $id"
   pages=$((pages + 1))
 done < <(run guide --format json | sed -n 's/.*"id": "\(.*\)",/\1/p')
 [[ $pages -ge 10 ]] || die "guide index is incomplete"
-run guide | sed -n '1,4p'
+index=$(run guide); printf '%s\n' "${index%%$'\n'*}"
 run check --self-test
 code=0; run check --offline || code=$?
 [[ $code == 3 ]] || die "unconfigured check returned $code"

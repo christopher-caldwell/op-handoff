@@ -29,7 +29,8 @@ export CGO_CFLAGS="-O2 -mmacosx-version-min=13.0" CGO_LDFLAGS="-O2 -mmacosx-vers
 go mod verify
 go vet ./...
 go test ./...
-if go list -deps ./cmd/op-local | grep -q internal/fixture; then die "fixture code is linked into the release"; fi
+deps=$(go list -deps ./cmd/op-local)
+[[ $deps != *internal/fixture* ]] || die "fixture code is linked into the release"
 
 name="op-local_${version}_darwin_arm64"
 mkdir -p dist
