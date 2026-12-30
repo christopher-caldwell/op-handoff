@@ -66,3 +66,7 @@ Vault separation limits each token’s access in 1Password. Processes running un
 ## Develop and release
 
 Build locally on an Apple Silicon Mac with Go 1.27.5 and the Xcode Command Line Tools. Run `just release-prepare` to build and check the current version. An authorized `just release` cuts or resumes the public release. The [release runbook](RELEASING.md) covers the acceptance checks and how to publish the prepared files to GitHub. The archive contains the binary, installation instructions, and license notices.
+
+## License
+
+[MIT](LICENSE)
