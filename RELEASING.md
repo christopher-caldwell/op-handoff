@@ -29,15 +29,15 @@ Nothing here runs automatically. Publish only after review.
 
 Do not sign with another app's signing identity. No signing or 1Password credential is needed to build.
 
-## Before the first publication
+## Acceptance before first use
 
-Not covered by automated tests; each needs a real account and a person's approval:
+Record the commit and archive SHA-256 for the exact binary under test. A packaged binary passes when these checks pass:
 
-- [ ] `setup token` against the existing "release signing" Keychain item, including the first access prompt,
-      and again from the unattended session that will publish.
-- [ ] `check`, then `with-file` for each signing alias; verify a signature made with the fetched key.
-- [ ] Desktop approval: `setup agent-vault`, `grant`, `refresh`, `revoke` with a disposable item. Confirm the
-      `op-local-grant-` tag survives, and that only the `credential` field was copied.
-- [ ] `setup token --profile agent` with a separate read-only token, then `with-env`.
-- [ ] Confirm the signing token cannot see the agent vault and neither token can write.
-- [ ] Choose a license for this repository. None is included yet.
+- [ ] The install instructions work in a clean user directory and stop on a checksum mismatch. The installed binary runs `version`, `guide --help`, and each indexed guide with `op` and language toolchains absent from `PATH`. Guides return versioned Markdown and JSON before setup.
+- [ ] On the Mac that will run the release, import the two private signing lookups and enroll the existing Keychain item. With the 1Password desktop app locked or closed, `check` retrieves both Documents using the read-only service account. The Keychain item is already authorized for the release session.
+- [ ] Sign disposable artifacts through the Smaller Talk and Jesinia signing entry points. Both signatures verify against the apps' tracked public keys. Smaller Talk also verifies the speech helper. A failed fetch stops signing, and temporary signing files are cleared after success and failure. This check runs the signing entry points only, without creating tags or publishing.
+- [ ] In a disposable 1Password setup, grant a single field through desktop approval. Repeat the grant, refresh the same managed copy after a source change, and revoke it. Confirm that only the concealed `credential` field was copied and that the separate read-only agent token can use it through `with-env` before revoke. A fresh read after revoke fails. Check that each token can access only its designated vault.
+
+Record fixture tests and live 1Password tests separately. Once both apps accept the integration on their release branches, use the next authorized releases to verify normal build gates, public downloads, and the updaters.
+
+Before publishing the utility, confirm the destination repository and its license. This repository has no project license yet.
