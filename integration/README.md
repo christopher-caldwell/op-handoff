@@ -1,19 +1,14 @@
-# Integration examples (for review; not applied)
+# Smaller Talk and Jesinia
 
-Both patches are opt-in. With `OP_LOCAL_SIGNING_ALIAS` unset, release behavior is unchanged.
-Signing identities, signature verification and local release gates are untouched.
+The patches here show how each app can fetch its existing Minisign key through `op-local`. Apply them in the respective app repository once the utility is installed and `op-local check` confirms access to that app’s Document. Put `op-local` on the `PATH` used by the release process, including when it is started remotely.
 
-| Patch | Base commit | Use |
+| Patch | Base commit | Select the alias |
 | --- | --- | --- |
-| `smaller-talk.patch` | 73533b2 | `OP_LOCAL_SIGNING_ALIAS=smaller-talk just release <version>` |
-| `jesinia.patch` | 59bcee7 | `OP_LOCAL_SIGNING_ALIAS=jesinia bash scripts/sign_release.sh <version>` |
+| [Smaller Talk](smaller-talk.patch) | `73533b2` | `OP_LOCAL_SIGNING_ALIAS=smaller-talk` |
+| [Jesinia](jesinia.patch) | `59bcee7` | `OP_LOCAL_SIGNING_ALIAS=jesinia` |
 
-Apply with `git apply <patch>` in the project checkout after `op-local check` passes.
-`op-local` must be on the release shell's `PATH`.
+Run `git apply --check <patch>` from the app checkout before applying. Review the patch if the app has changed since its base commit. The alias selects the new retrieval path. Deliberate desktop recovery is documented in `op-local guide signing with-file`.
 
-Differences to weigh before adopting:
+For acceptance, test each signing entry point with a disposable input and verify against the app’s tracked public key. Smaller Talk also verifies the speech helper. Keep the app’s existing build gates and publication steps for the next authorized release.
 
-- op-local replaces `fetch_release_key.sh` only on the opt-in path. It never falls back to desktop approval;
-  for deliberate recovery unset the variable, or run `with-file --desktop` yourself.
-- Smaller Talk signs with `minisign -W` (unencrypted key), which works unchanged.
-- The GitHub Actions fallback is unaffected.
+`OP_LOCAL_SIGNING_ALIAS=smaller-talk just release <version>` is the publication entry point. `OP_LOCAL_SIGNING_ALIAS=jesinia bash scripts/sign_release.sh <version>` signs a prepared DMG. Jesinia’s release runbook covers the steps before and after signing. Use disposable artifacts for acceptance and the full workflow for an authorized release.
