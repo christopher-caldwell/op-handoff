@@ -1,0 +1,4 @@
+.toolchain/
+dist/
+*.test
+.DS_Store

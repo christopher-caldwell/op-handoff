@@ -1,0 +1,15 @@
+--- a/scripts/release.py
++++ b/scripts/release.py
+@@ -153,6 +153,12 @@
+         self.record.write_text(json.dumps(record) + "\n")
+ 
+     def sign(self):
++        # Opt-in: sign through op-local. Unset keeps the existing lookup path.
++        alias = os.environ.get("OP_LOCAL_SIGNING_ALIAS")
++        if alias:
++            run("op-local", "with-file", alias, "--",
++                "bash", "scripts/sign_release.sh", self.version, "{file}")
++            return
+         config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+         config = config_home / "smaller-talk/1password-signing-key"
+         recovery_key = Path.home() / ".config/smaller-talk/release.key"
