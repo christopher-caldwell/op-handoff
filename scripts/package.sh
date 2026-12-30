@@ -25,6 +25,7 @@ fi
 
 export CGO_ENABLED=1 GOOS=darwin GOARCH=arm64 GOTOOLCHAIN=local GOFLAGS=-mod=readonly
 export MACOSX_DEPLOYMENT_TARGET=13.0 ZERO_AR_DATE=1
+export CGO_CFLAGS="-O2 -mmacosx-version-min=13.0" CGO_LDFLAGS="-O2 -mmacosx-version-min=13.0"
 go mod verify
 go vet ./...
 go test ./...
