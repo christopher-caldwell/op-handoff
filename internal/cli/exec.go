@@ -12,8 +12,8 @@ import (
 	"strings"
 	"syscall"
 
-	"op-local/internal/config"
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/config"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
 const marker = "{file}"
@@ -122,7 +122,7 @@ func runWithFile(e *Env, in *invocation) (result error) {
 	}
 	d, ok := c.Documents[alias]
 	if !ok {
-		return fail(ExitConfig, "unknown document alias %q; see: op-local guide setup macos", alias)
+		return fail(ExitConfig, "unknown document alias %q; see: op-handoff guide setup macos", alias)
 	}
 
 	signals, stop := watchSignals()
@@ -150,13 +150,13 @@ func runWithFile(e *Env, in *invocation) (result error) {
 	}
 	defer clear(doc.data)
 
-	dir, err := os.MkdirTemp("", "op-local-")
+	dir, err := os.MkdirTemp("", "op-handoff-")
 	if err != nil {
 		return fail(ExitFailure, "cannot create a private temporary directory")
 	}
 	defer func() {
 		if err := os.RemoveAll(dir); err != nil {
-			result = fail(ExitFailure, "could not remove the temporary secret; delete the op-local-* directory in $TMPDIR")
+			result = fail(ExitFailure, "could not remove the temporary secret; delete the op-handoff-* directory in $TMPDIR")
 		}
 	}()
 	if err := os.Chmod(dir, 0o700); err != nil {
@@ -208,7 +208,7 @@ func runWithEnv(e *Env, in *invocation) error {
 	}
 	g, ok := c.Grants[alias]
 	if !ok || g.State != config.Active {
-		return fail(ExitConfig, "no active grant %q; an operator must run: op-local grant", alias)
+		return fail(ExitConfig, "no active grant %q; an operator must run: op-handoff grant", alias)
 	}
 	if g.Vault != c.AgentVault {
 		return fail(ExitRefused, "the grant does not point at the configured agent vault")

@@ -1,4 +1,4 @@
-// Package cli implements the op-local commands over injectable dependencies.
+// Package cli implements the op-handoff commands over injectable dependencies.
 package cli
 
 import (
@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
 // Exit codes. A child command's own status is passed through unchanged.
@@ -99,7 +99,7 @@ func Commands() []Command {
 		{Name: "refresh", Usage: "refresh <alias>", Summary: "Operator: re-copy the source field", Args: 1, run: runRefresh},
 		{Name: "revoke", Usage: "revoke <alias>", Summary: "Operator: delete the managed copy", Args: 1, run: runRevoke},
 		{Name: "version", Usage: "version", Summary: "Print the version", run: func(e *Env, _ *invocation) error {
-			fmt.Fprintf(e.Stdout, "op-local %s\n", e.Version)
+			fmt.Fprintf(e.Stdout, "op-handoff %s\n", e.Version)
 			return nil
 		}},
 	}
@@ -117,7 +117,7 @@ func Parse(argv []string) (Command, *invocation, error) {
 	}
 	if words == 0 {
 		// Unknown input is not echoed: it could be a pasted secret.
-		return cmd, nil, fail(ExitUsage, "unknown command; run: op-local help")
+		return cmd, nil, fail(ExitUsage, "unknown command; run: op-handoff help")
 	}
 	in := &invocation{flags: map[string]string{}}
 	rest := argv[words:]
@@ -154,25 +154,25 @@ func Parse(argv []string) (Command, *invocation, error) {
 	return cmd, in, nil
 }
 
-func usage(c Command) error { return fail(ExitUsage, "usage: op-local %s", c.Usage) }
+func usage(c Command) error { return fail(ExitUsage, "usage: op-handoff %s", c.Usage) }
 
 func Help(w io.Writer, version string) {
-	fmt.Fprintf(w, "op-local %s - use 1Password Documents and API fields without the op CLI\n\nCommands:\n", version)
+	fmt.Fprintf(w, "op-handoff %s - use 1Password Documents and API fields without the op CLI\n\nCommands:\n", version)
 	for _, c := range Commands() {
-		fmt.Fprintf(w, "  op-local %s\n      %s\n", c.Usage, c.Summary)
+		fmt.Fprintf(w, "  op-handoff %s\n      %s\n", c.Usage, c.Summary)
 	}
 	fmt.Fprint(w, `
 Start here (works offline, without 1Password):
-  op-local guide
-  op-local guide agents quickstart
-  op-local guide --format json
+  op-handoff guide
+  op-handoff guide agents quickstart
+  op-handoff guide --format json
 
 Examples:
-  op-local setup import smaller-talk --lookup ~/.config/smaller-talk/1password-signing-key
-  op-local check
-  op-local with-file smaller-talk -- minisign -S -s {file} -m app.dmg
+  op-handoff setup import smaller-talk --lookup ~/.config/smaller-talk/1password-signing-key
+  op-handoff check
+  op-handoff with-file smaller-talk -- minisign -S -s {file} -m app.dmg
 
-Config:  ${XDG_CONFIG_HOME:-~/.config}/op-local/config.json (private, no secrets)
+Config:  ${XDG_CONFIG_HOME:-~/.config}/op-handoff/config.json (private, no secrets)
 Tokens:  macOS login Keychain only
 Auth:    unattended commands use a Keychain service-account token;
          grant, refresh, revoke and --desktop ask the 1Password app
@@ -196,7 +196,7 @@ func Run(e *Env, argv []string) int {
 				Help(e.Stdout, e.Version)
 				return ExitOK
 			}
-			fmt.Fprintln(e.Stdout, "Usage: op-local guide [topic [subtopic]] [--format markdown|json]")
+			fmt.Fprintln(e.Stdout, "Usage: op-handoff guide [topic [subtopic]] [--format markdown|json]")
 			fmt.Fprintln(e.Stdout)
 			argv = []string{"guide"}
 		}
@@ -215,10 +215,10 @@ func Run(e *Env, argv []string) int {
 	var x *exitError
 	if errors.As(err, &x) {
 		if !x.reported {
-			fmt.Fprintf(e.Stderr, "op-local: %v\n", err)
+			fmt.Fprintf(e.Stderr, "op-handoff: %v\n", err)
 		}
 		return x.code
 	}
-	fmt.Fprintf(e.Stderr, "op-local: %v\n", err)
+	fmt.Fprintf(e.Stderr, "op-handoff: %v\n", err)
 	return ExitFailure
 }

@@ -1,4 +1,4 @@
-// Command op-local is the distributed binary.
+// Command op-handoff is the distributed binary.
 package main
 
 import (
@@ -9,9 +9,9 @@ import (
 
 	"golang.org/x/term"
 
-	"op-local/internal/cli"
-	"op-local/internal/keychain"
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/cli"
+	"github.com/christopher-caldwell/op-handoff/internal/keychain"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
 var version = "dev"

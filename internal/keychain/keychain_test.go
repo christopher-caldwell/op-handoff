@@ -10,8 +10,8 @@ import (
 
 // Uses a disposable keychain file, never the login keychain.
 func TestDisposableKeychain(t *testing.T) {
-	if os.Getenv("OP_LOCAL_KEYCHAIN_TEST") != "1" {
-		t.Skip("set OP_LOCAL_KEYCHAIN_TEST=1 to run against a disposable keychain")
+	if os.Getenv("OP_HANDOFF_KEYCHAIN_TEST") != "1" {
+		t.Skip("set OP_HANDOFF_KEYCHAIN_TEST=1 to run against a disposable keychain")
 	}
 	path := filepath.Join(t.TempDir(), "disposable.keychain-db")
 	security := func(args ...string) {
@@ -24,7 +24,7 @@ func TestDisposableKeychain(t *testing.T) {
 	security("unlock-keychain", "-p", "disposable", path)
 
 	k := Keychain{File: path}
-	const service = "op-local disposable test"
+	const service = "op-handoff disposable test"
 	if ok, err := k.Exists(service); ok || err != nil {
 		t.Fatal(ok, err)
 	}

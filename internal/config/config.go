@@ -41,7 +41,7 @@ const (
 	Active  = "active"
 )
 
-// Grant maps one source field to the one item op-local manages for it.
+// Grant maps one source field to the one item op-handoff manages for it.
 type Grant struct {
 	State         string `json:"state"`
 	SourceVault   string `json:"source_vault"`
@@ -67,7 +67,7 @@ func Dir() (string, error) {
 		}
 		base = filepath.Join(home, ".config")
 	}
-	return filepath.Join(base, "op-local"), nil
+	return filepath.Join(base, "op-handoff"), nil
 }
 
 func Path() (string, error) {
@@ -188,7 +188,7 @@ func Lock() (func(), error) {
 	}
 	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		f.Close()
-		return nil, errors.New("another op-local command is changing the config; retry when it finishes")
+		return nil, errors.New("another op-handoff command is changing the config; retry when it finishes")
 	}
 	return func() { f.Close() }, nil
 }

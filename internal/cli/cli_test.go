@@ -14,11 +14,11 @@ import (
 	"testing"
 	"time"
 
-	"op-local/internal/cli"
-	"op-local/internal/config"
-	"op-local/internal/fixture"
-	"op-local/internal/guide"
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/cli"
+	"github.com/christopher-caldwell/op-handoff/internal/config"
+	"github.com/christopher-caldwell/op-handoff/internal/fixture"
+	"github.com/christopher-caldwell/op-handoff/internal/guide"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
 type tokens map[string]string
@@ -281,7 +281,7 @@ func TestGrantRefusals(t *testing.T) {
 	w.expect(6, "setup", "agent-vault", "--vault", "Private")
 	w.expect(6, "setup", "agent-vault", "--vault", "Release Signing")
 	// An unmanaged item with the alias title is left alone.
-	w.state.Items[fixture.AgentVaultID] = []*fixture.Item{{ID: "manual", Title: "op-local: x"}}
+	w.state.Items[fixture.AgentVaultID] = []*fixture.Item{{ID: "manual", Title: "op-handoff: x"}}
 	w.expect(6, grant("Work", fixture.ServiceTitle, "api key")...)
 	w.expect(6, "revoke", "x")
 	if len(w.state.Items[fixture.AgentVaultID]) != 1 || w.state.Writes != 0 {
@@ -323,15 +323,15 @@ func TestUsageDoesNotEchoInput(t *testing.T) {
 func TestHelpAndGuide(t *testing.T) {
 	w := newWorld(t)
 	for _, args := range [][]string{nil, {"help"}, {"--help"}, {"check", "--help"}} {
-		if !strings.Contains(w.ok(args...), "op-local guide") {
+		if !strings.Contains(w.ok(args...), "op-handoff guide") {
 			t.Fatal("help does not lead to the guide")
 		}
 	}
-	if w.ok("version") != "op-local 9.9.9\n" {
+	if w.ok("version") != "op-handoff 9.9.9\n" {
 		t.Fatal("version")
 	}
-	if help := w.ok("guide", "--help"); !strings.Contains(help, "Usage: op-local guide") ||
-		!strings.Contains(help, "op-local guide agents quickstart") || !strings.Contains(help, "op-local guide signing with-file") {
+	if help := w.ok("guide", "--help"); !strings.Contains(help, "Usage: op-handoff guide") ||
+		!strings.Contains(help, "op-handoff guide agents quickstart") || !strings.Contains(help, "op-handoff guide signing with-file") {
 		t.Fatal("guide help should explain its own syntax and index the pages")
 	}
 	var index struct {
@@ -392,7 +392,7 @@ func TestGuideLeavesConfigUntouched(t *testing.T) {
 	}
 }
 
-// Every op-local example in the docs, help and README must parse.
+// Every op-handoff example in the docs, help and README must parse.
 func TestDocsMatchCLI(t *testing.T) {
 	var help bytes.Buffer
 	cli.Help(&help, "x")
@@ -407,14 +407,14 @@ func TestDocsMatchCLI(t *testing.T) {
 		}
 		return nil
 	})
-	inline := regexp.MustCompile("`(op-local [^`]+)`")
+	inline := regexp.MustCompile("`(op-handoff [^`]+)`")
 	count := 0
 	for name, text := range texts {
 		var examples []string
 		for _, line := range strings.Split(text, "\n") {
-			if line = strings.TrimSpace(line); strings.HasPrefix(line, "op-local ") && name != "help" {
+			if line = strings.TrimSpace(line); strings.HasPrefix(line, "op-handoff ") && name != "help" {
 				examples = append(examples, line)
-			} else if name == "help" && (strings.HasPrefix(line, "op-local setup import smaller") || strings.HasPrefix(line, "op-local check") || strings.HasPrefix(line, "op-local with-file smaller") || strings.HasPrefix(line, "op-local guide")) {
+			} else if name == "help" && (strings.HasPrefix(line, "op-handoff setup import smaller") || strings.HasPrefix(line, "op-handoff check") || strings.HasPrefix(line, "op-handoff with-file smaller") || strings.HasPrefix(line, "op-handoff guide")) {
 				examples = append(examples, line)
 			}
 		}
@@ -423,11 +423,11 @@ func TestDocsMatchCLI(t *testing.T) {
 		}
 		for _, ex := range examples {
 			// Placeholders and bare command mentions are not runnable examples.
-			if strings.ContainsAny(ex, "[|") || strings.HasPrefix(ex, "op-local {{") {
+			if strings.ContainsAny(ex, "[|") || strings.HasPrefix(ex, "op-handoff {{") {
 				continue
 			}
 			argv := shellFields(ex)[1:]
-			if len(argv) == 0 || strings.HasPrefix(argv[0], "<") || ex == "op-local grant" {
+			if len(argv) == 0 || strings.HasPrefix(argv[0], "<") || ex == "op-handoff grant" {
 				continue
 			}
 			cmd, _, err := cli.Parse(argv)

@@ -38,7 +38,7 @@ var pages = []Page{
 func Pages() []Page {
 	out := make([]Page, len(pages))
 	for i, p := range pages {
-		p.Command = "op-local guide " + p.ID
+		p.Command = "op-handoff guide " + p.ID
 		out[i] = p
 	}
 	return out
@@ -69,10 +69,10 @@ func Render(query, format, version string) (string, error) {
 	}
 	if len(matches) == 0 {
 		// The query is not echoed: it could be a pasted secret.
-		return "", fmt.Errorf("unknown guide topic; run: op-local guide")
+		return "", fmt.Errorf("unknown guide topic; run: op-handoff guide")
 	}
 	if format == "json" {
-		return encode(map[string]any{"schema": 1, "version": version, "tool": "op-local", "topics": matches})
+		return encode(map[string]any{"schema": 1, "version": version, "tool": "op-handoff", "topics": matches})
 	}
 	var b strings.Builder
 	if query == "" {
@@ -82,7 +82,7 @@ func Render(query, format, version string) (string, error) {
 		}
 		b.WriteString(intro)
 	} else {
-		fmt.Fprintf(&b, "# op-local %s guide · %s\n\n", version, query)
+		fmt.Fprintf(&b, "# op-handoff %s guide · %s\n\n", version, query)
 	}
 	for _, p := range matches {
 		fmt.Fprintf(&b, "- `%s` - %s\n", p.Command, p.Summary)

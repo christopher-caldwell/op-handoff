@@ -5,9 +5,9 @@ import (
 	"errors"
 	"slices"
 
-	"op-local/internal/config"
-	"op-local/internal/keychain"
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/config"
+	"github.com/christopher-caldwell/op-handoff/internal/keychain"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
 func loadConfig() (*config.Config, error) {
@@ -31,11 +31,11 @@ func lockedConfig() (*config.Config, func(), error) {
 // machine opens a store using only the named profile's Keychain token.
 func machine(ctx context.Context, e *Env, p config.Profile, profile string) (vault.Store, error) {
 	if p.KeychainService == "" {
-		return nil, fail(ExitConfig, "no %s token is enrolled; see: op-local guide setup macos", profile)
+		return nil, fail(ExitConfig, "no %s token is enrolled; see: op-handoff guide setup macos", profile)
 	}
 	token, err := e.Tokens.Get(p.KeychainService)
 	if errors.Is(err, keychain.ErrMissing) {
-		return nil, fail(ExitAuth, "the %s token is not in the Keychain; run: op-local setup token --profile %s", profile, profile)
+		return nil, fail(ExitAuth, "the %s token is not in the Keychain; run: op-handoff setup token --profile %s", profile, profile)
 	}
 	if err != nil {
 		return nil, wrap(ExitAuth, err)
@@ -50,11 +50,11 @@ func machine(ctx context.Context, e *Env, p config.Profile, profile string) (vau
 // operator opens a store that the person approves in the 1Password app.
 func operator(ctx context.Context, e *Env, c *config.Config) (vault.Store, error) {
 	if c.Account == "" {
-		return nil, fail(ExitConfig, "no desktop account is set; run: op-local setup account --account <name>")
+		return nil, fail(ExitConfig, "no desktop account is set; run: op-handoff setup account --account <name>")
 	}
 	s, err := e.Desktop(ctx, c.Account, e.Version)
 	if err != nil {
-		return nil, fail(ExitAuth, "1Password desktop sign-in failed: %v (see: op-local guide troubleshooting)", err)
+		return nil, fail(ExitAuth, "1Password desktop sign-in failed: %v (see: op-handoff guide troubleshooting)", err)
 	}
 	return s, nil
 }

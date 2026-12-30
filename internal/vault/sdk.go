@@ -16,7 +16,7 @@ type sdkStore struct {
 
 // NewServiceAccount uses the service-account core embedded in this binary.
 func NewServiceAccount(ctx context.Context, token, version string) (Store, error) {
-	return newStore(ctx, []string{token}, op.WithServiceAccountToken(token), op.WithIntegrationInfo("op-local", version))
+	return newStore(ctx, []string{token}, op.WithServiceAccountToken(token), op.WithIntegrationInfo("op-handoff", version))
 }
 
 // CheckEmbeddedCore expects the pinned SDK's local decode error for a malformed token.
@@ -30,7 +30,7 @@ func CheckEmbeddedCore(ctx context.Context, version string) error {
 
 // NewDesktop asks the 1Password desktop app for approval.
 func NewDesktop(ctx context.Context, account, version string) (Store, error) {
-	return newStore(ctx, []string{account}, op.WithDesktopAppIntegration(account), op.WithIntegrationInfo("op-local", version))
+	return newStore(ctx, []string{account}, op.WithDesktopAppIntegration(account), op.WithIntegrationInfo("op-handoff", version))
 }
 
 func newStore(ctx context.Context, redact []string, opts ...op.ClientOption) (Store, error) {

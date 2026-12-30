@@ -1,7 +1,7 @@
 # Use a granted field
 
 ```sh
-op-local with-env example-api --env EXAMPLE_API_KEY -- ./deploy.sh
+op-handoff with-env example-api --env EXAMPLE_API_KEY -- ./deploy.sh
 ```
 
 Reads the field with the **agent** token, sets one variable for the command and returns its exit status.

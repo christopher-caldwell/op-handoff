@@ -20,9 +20,9 @@ version=$(cat VERSION)
 if [[ $1 == prepare && -n ${2:-} ]]; then version=${2#v}; fi
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'VERSION must be MAJOR.MINOR.PATCH'
 tag="v$version"
-artifact="op-local_${version}_darwin_arm64.tar.gz"
+artifact="op-handoff_${version}_darwin_arm64.tar.gz"
 assets=("$artifact" "$artifact.sha256")
-receipt="dist/op-local_${version}.prepared"
+receipt="dist/op-handoff_${version}.prepared"
 head=$(git rev-parse HEAD)
 [[ -z "$(git status --porcelain)" ]] || die 'use a clean checkout'
 
@@ -86,7 +86,7 @@ if ! release_status 2> "$work/error"; then
     if git show-ref --verify --quiet "$tag_ref"; then
       [[ "$(git rev-parse "$tag_ref^{commit}")" == "$head" ]] || die 'the local tag points to a different commit'
     else
-      git tag -a "$tag" -m "op-local $version"
+      git tag -a "$tag" -m "op-handoff $version"
     fi
     git push origin "$tag_ref"
   fi

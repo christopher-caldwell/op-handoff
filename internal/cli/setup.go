@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"op-local/internal/config"
-	"op-local/internal/keychain"
+	"github.com/christopher-caldwell/op-handoff/internal/config"
+	"github.com/christopher-caldwell/op-handoff/internal/keychain"
 )
 
 func aliasArg(in *invocation) (string, error) {
@@ -106,7 +106,7 @@ func runToken(e *Env, in *invocation) error {
 		service = in.flags["keychain-service"]
 	}
 	if service == "" {
-		service = "op-local " + profile
+		service = "op-handoff " + profile
 	}
 	if !keychain.ValidName(service) {
 		return fail(ExitConfig, "a Keychain item name may contain only letters, digits, spaces and . _ @ -")

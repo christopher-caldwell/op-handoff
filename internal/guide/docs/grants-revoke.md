@@ -3,7 +3,7 @@
 Operator only.
 
 ```sh
-op-local revoke example-api
+op-handoff revoke example-api
 ```
 
 Deletes the managed copy in the agent vault and forgets the mapping. Only items recorded in this Mac's config

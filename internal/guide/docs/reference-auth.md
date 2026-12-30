@@ -9,7 +9,7 @@
 | `grant`, `refresh`, `revoke`, `setup agent-vault` | 1Password desktop app approval | person |
 | `with-file --desktop` | 1Password desktop app approval | person |
 
-- op-local does not read `OP_SERVICE_ACCOUNT_TOKEN`, other `OP_*` variables or `op` sessions.
+- op-handoff does not read `OP_SERVICE_ACCOUNT_TOKEN`, other `OP_*` variables or `op` sessions.
 - Tokens are stored as generic passwords under your macOS username, read and written with
   `/usr/bin/security`, and never passed as process arguments.
 - Desktop approval is per process, so each operator command may prompt.

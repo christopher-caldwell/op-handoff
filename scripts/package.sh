@@ -35,21 +35,21 @@ export CGO_CFLAGS="-O2 -mmacosx-version-min=13.0" CGO_LDFLAGS="-O2 -mmacosx-vers
 go mod verify
 go vet ./...
 go test ./...
-deps=$(go list -deps ./cmd/op-local)
+deps=$(go list -deps ./cmd/op-handoff)
 [[ $deps != *internal/fixture* ]] || die "fixture code is linked into the release"
 
-name="op-local_${version}_darwin_arm64"
+name="op-handoff_${version}_darwin_arm64"
 mkdir -p dist
 rm -rf "dist/$name" "dist/$name.tar.gz" "dist/$name.tar.gz.sha256"
 mkdir "dist/$name"
-go build -trimpath -buildvcs=false -ldflags "-s -w -X main.version=$version" -o "dist/$name/op-local" ./cmd/op-local
-codesign --verify --strict "dist/$name/op-local"
+go build -trimpath -buildvcs=false -ldflags "-s -w -X main.version=$version" -o "dist/$name/op-handoff" ./cmd/op-handoff
+codesign --verify --strict "dist/$name/op-handoff"
 
-"dist/$name/op-local" guide install macos > "dist/$name/INSTALL.md"
+"dist/$name/op-handoff" guide install macos > "dist/$name/INSTALL.md"
 {
-  echo "Third-party software linked into op-local."
+  echo "Third-party software linked into op-handoff."
   echo; echo "=== Go standard library and runtime ==="; cat "$(go env GOROOT)/LICENSE"
-  go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/op-local | sort -u |
+  go list -deps -f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/op-handoff | sort -u |
     while read -r module ver dir; do
       echo; echo "=== $module $ver ==="
       found=
@@ -61,9 +61,9 @@ codesign --verify --strict "dist/$name/op-local"
 } > "dist/$name/THIRD_PARTY_LICENSES"
 
 # Fixed order, owner and timestamps make the archive reproducible.
-chmod 0755 "dist/$name" "dist/$name/op-local"
+chmod 0755 "dist/$name" "dist/$name/op-handoff"
 chmod 0644 "dist/$name/INSTALL.md" "dist/$name/THIRD_PARTY_LICENSES"
-files=("$name" "$name/INSTALL.md" "$name/THIRD_PARTY_LICENSES" "$name/op-local")
+files=("$name" "$name/INSTALL.md" "$name/THIRD_PARTY_LICENSES" "$name/op-handoff")
 if [[ -f LICENSE ]]; then
   install -m 0644 LICENSE "dist/$name/LICENSE"
   files+=("$name/LICENSE")

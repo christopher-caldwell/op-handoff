@@ -1,4 +1,4 @@
-# Releasing op-local
+# Releasing op-handoff
 
 ## Build host
 
@@ -31,7 +31,7 @@ The publication recipe prepares again if the version commit differs from the pre
 The native token storage test uses a disposable Keychain file. Run it from the Mac when reviewing changes to token enrollment.
 
 ```bash
-OP_LOCAL_KEYCHAIN_TEST=1 go test -count=1 ./internal/keychain
+OP_HANDOFF_KEYCHAIN_TEST=1 go test -count=1 ./internal/keychain
 ```
 
 ## Publish the prepared files
@@ -63,7 +63,7 @@ Record the commit and archive SHA-256 for the exact binary under test. A package
 
 Record fixture tests and live 1Password tests separately. Once both apps accept the integration on their release branches, use the next authorized releases to verify normal build gates, public downloads, and the updaters.
 
-### Unpublished macOS arm64 0.1.0 preview acceptance
+### Acceptance for the unpublished op-local 0.1.0 preview
 
 Tested build `11a0e62` with archive SHA-256 `0582f766633261da44da856b88ece112e44f68e845c91fa39e28ec61c891265e`.
 

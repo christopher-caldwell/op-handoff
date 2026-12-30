@@ -6,4 +6,4 @@ Follow [RELEASING.md](RELEASING.md) for the initial public repository setup. Pre
 
 Releases build on the local Apple Silicon Mac. A request for documentation, review, or preparation gives scope for those tasks. A request to cut a release authorizes the publication recipe.
 
-Keep 1Password tokens, lookup files, and private account or vault selectors outside Git. Run `op-local guide` for the documentation matched to the installed binary.
+Keep 1Password tokens, lookup files, and private account or vault selectors outside Git. Run `op-handoff guide` for the documentation matched to the installed binary.

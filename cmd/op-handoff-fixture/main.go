@@ -1,4 +1,4 @@
-// Command op-local-fixture runs the real CLI against a disposable in-memory
+// Command op-handoff-fixture runs the real CLI against a disposable in-memory
 // 1Password and Keychain. It is for demonstrations and is never packaged.
 package main
 
@@ -10,9 +10,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"op-local/internal/cli"
-	"op-local/internal/fixture"
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/cli"
+	"github.com/christopher-caldwell/op-handoff/internal/fixture"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
 type tokens map[string]string
@@ -33,9 +33,9 @@ type saved struct {
 }
 
 func main() {
-	dir := os.Getenv("OP_LOCAL_FIXTURE_DIR")
+	dir := os.Getenv("OP_HANDOFF_FIXTURE_DIR")
 	if !filepath.IsAbs(dir) || os.Getenv("XDG_CONFIG_HOME") == "" {
-		fmt.Fprintln(os.Stderr, "set OP_LOCAL_FIXTURE_DIR and XDG_CONFIG_HOME to disposable absolute directories")
+		fmt.Fprintln(os.Stderr, "set OP_HANDOFF_FIXTURE_DIR and XDG_CONFIG_HOME to disposable absolute directories")
 		os.Exit(2)
 	}
 	path := filepath.Join(dir, "fixture.json")

@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"slices"
 
-	"op-local/internal/config"
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/config"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
-const markerPrefix = "op-local-grant-"
+const markerPrefix = "op-handoff-grant-"
 
-func title(alias string) string { return "op-local: " + alias }
+func title(alias string) string { return "op-handoff: " + alias }
 
 // sourceValue reads exactly the mapped field, and nothing else is copied.
 func sourceValue(ctx context.Context, s vault.Store, g config.Grant) (string, error) {
@@ -42,7 +42,7 @@ func copyable(f vault.Field) error {
 	return nil
 }
 
-// managed finds the grant's item and confirms op-local owns it.
+// managed finds the grant's item and confirms op-handoff owns it.
 func managed(ctx context.Context, s vault.Store, g config.Grant) (vault.Summary, bool, error) {
 	list, err := s.Items(ctx, g.Vault)
 	if err != nil {
@@ -97,7 +97,7 @@ func runGrant(e *Env, in *invocation) error {
 	}
 	defer unlock()
 	if c.AgentVault == "" {
-		return fail(ExitConfig, "no agent vault is set; run: op-local setup agent-vault --vault <name>")
+		return fail(ExitConfig, "no agent vault is set; run: op-handoff setup agent-vault --vault <name>")
 	}
 	ctx := context.Background()
 	s, err := operator(ctx, e, c)
@@ -156,7 +156,7 @@ func runGrant(e *Env, in *invocation) error {
 				return err
 			}
 			if !ok {
-				return fail(ExitRefused, "the managed copy is missing; run: op-local revoke %s, then grant again", alias)
+				return fail(ExitRefused, "the managed copy is missing; run: op-handoff revoke %s, then grant again", alias)
 			}
 			fmt.Fprintf(e.Stdout, "%q is already granted; nothing changed (use refresh to re-copy)\n", alias)
 			return nil
@@ -189,7 +189,7 @@ func runGrant(e *Env, in *invocation) error {
 	value := found[0].Value
 	if ok {
 		if existing.Archived {
-			return fail(ExitRefused, "the managed copy is archived; run: op-local revoke %s, then grant again", alias)
+			return fail(ExitRefused, "the managed copy is archived; run: op-handoff revoke %s, then grant again", alias)
 		}
 		if err := s.SetSecret(ctx, g.Vault, existing.ID, value); err != nil {
 			return fail(ExitRemote, "could not update the managed copy: %v", err)
@@ -255,7 +255,7 @@ func runRefresh(e *Env, in *invocation) error {
 		return err
 	}
 	if !ok || it.Archived {
-		return fail(ExitRefused, "the managed copy is missing or archived; run: op-local revoke %s, then grant again", alias)
+		return fail(ExitRefused, "the managed copy is missing or archived; run: op-handoff revoke %s, then grant again", alias)
 	}
 	value, err := sourceValue(ctx, s, g)
 	if err != nil {

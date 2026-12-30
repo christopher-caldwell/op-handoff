@@ -1,4 +1,4 @@
-module op-local
+module github.com/christopher-caldwell/op-handoff
 
 go 1.27
 

@@ -6,8 +6,8 @@ import (
 	"maps"
 	"slices"
 
-	"op-local/internal/config"
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/config"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
 func runCheck(e *Env, in *invocation) error {
@@ -31,9 +31,9 @@ func runCheck(e *Env, in *invocation) error {
 		}
 		fmt.Fprintf(e.Stdout, "ok    %s: %s\n", name, ok)
 	}
-	fmt.Fprintf(e.Stdout, "op-local %s, config version %d\n", e.Version, c.Version)
+	fmt.Fprintf(e.Stdout, "op-handoff %s, config version %d\n", e.Version, c.Version)
 	if len(c.Documents) == 0 && len(c.Grants) == 0 && c.Signing.KeychainService == "" && c.Agent.KeychainService == "" {
-		return fail(ExitConfig, "nothing is configured on this Mac; see: op-local guide setup macos")
+		return fail(ExitConfig, "nothing is configured on this Mac; see: op-handoff guide setup macos")
 	}
 
 	for _, p := range []struct {
@@ -42,7 +42,7 @@ func runCheck(e *Env, in *invocation) error {
 	}{{"signing", c.Signing}, {"agent", c.Agent}} {
 		if p.profile.KeychainService == "" {
 			if p.name == "agent" && c.AgentVault != "" {
-				report("agent token", fail(ExitAuth, "not enrolled; run: op-local setup token --profile agent"), "")
+				report("agent token", fail(ExitAuth, "not enrolled; run: op-handoff setup token --profile agent"), "")
 				continue
 			}
 			fmt.Fprintf(e.Stdout, "--    %s token: not configured\n", p.name)

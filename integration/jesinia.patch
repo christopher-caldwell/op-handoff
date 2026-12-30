@@ -4,9 +4,9 @@
  set -euo pipefail
  version=${1:?expected a release version}
  key=${2:-}
-+# Opt-in: fetch the key with op-local, then rerun this script with its path.
-+if [[ -z "$key" && -n "${OP_LOCAL_SIGNING_ALIAS:-}" ]]; then
-+  exec op-local with-file "$OP_LOCAL_SIGNING_ALIAS" -- bash "$0" "$version" "{file}"
++# Opt-in: fetch the key with op-handoff, then rerun this script with its path.
++if [[ -z "$key" && -n "${OP_HANDOFF_SIGNING_ALIAS:-}" ]]; then
++  exec op-handoff with-file "$OP_HANDOFF_SIGNING_ALIAS" -- bash "$0" "$version" "{file}"
 +fi
  public_key=$(python3 scripts/package_macos.py verify "$version")
  image="target/Jesinia-$version-macos-arm64.dmg"

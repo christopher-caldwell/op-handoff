@@ -1,5 +1,5 @@
 // Package fixture is a disposable in-memory 1Password used by tests and the
-// op-local-fixture binary. The distributed binary does not link it.
+// op-handoff-fixture binary. The distributed binary does not link it.
 package fixture
 
 import (
@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"slices"
 
-	"op-local/internal/vault"
+	"github.com/christopher-caldwell/op-handoff/internal/vault"
 )
 
 const (

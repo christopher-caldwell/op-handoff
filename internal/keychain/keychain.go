@@ -1,6 +1,6 @@
 // Package keychain stores tokens in the macOS Keychain through /usr/bin/security.
 //
-// Using the system tool keeps the item's access list stable across op-local
+// Using the system tool keeps the item's access list stable across op-handoff
 // upgrades and compatible with items already read by existing release scripts.
 // Tokens travel over pipes, never through process arguments.
 package keychain

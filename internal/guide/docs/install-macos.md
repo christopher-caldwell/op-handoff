@@ -3,11 +3,11 @@
 In the directory holding the two downloaded files, verify and install the archive.
 
 ```bash
-shasum -a 256 -c op-local_{{version}}_darwin_arm64.tar.gz.sha256 &&
-  tar -xzf op-local_{{version}}_darwin_arm64.tar.gz &&
+shasum -a 256 -c op-handoff_{{version}}_darwin_arm64.tar.gz.sha256 &&
+  tar -xzf op-handoff_{{version}}_darwin_arm64.tar.gz &&
   mkdir -p "$HOME/.local/bin" &&
-  install -m 0755 op-local_{{version}}_darwin_arm64/op-local "$HOME/.local/bin/op-local" &&
-  "$HOME/.local/bin/op-local" version
+  install -m 0755 op-handoff_{{version}}_darwin_arm64/op-handoff "$HOME/.local/bin/op-handoff" &&
+  "$HOME/.local/bin/op-handoff" version
 ```
 
 Add `~/.local/bin` to `PATH` if it is not there: `export PATH="$HOME/.local/bin:$PATH"` in `~/.zshrc`.

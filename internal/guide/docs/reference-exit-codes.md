@@ -14,4 +14,4 @@
 | 128+n | interrupted by, or child ended by, signal n |
 
 `with-file` and `with-env` pass the child's status through, so a child may return any of these.
-op-local's own errors start with `op-local:` on stderr. `check` returns the code of its first failure.
+op-handoff's own errors start with `op-handoff:` on stderr. `check` returns the code of its first failure.

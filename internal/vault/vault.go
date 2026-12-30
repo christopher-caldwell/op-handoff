@@ -1,4 +1,4 @@
-// Package vault is the narrow slice of 1Password that op-local uses.
+// Package vault is the narrow slice of 1Password that op-handoff uses.
 package vault
 
 import (

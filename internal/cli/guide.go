@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"op-local/internal/guide"
+	"github.com/christopher-caldwell/op-handoff/internal/guide"
 )
 
 func runGuide(e *Env, in *invocation) error {

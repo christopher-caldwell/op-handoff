@@ -81,7 +81,7 @@ if [[ $version != "$current" ]]; then
   notes="docs/releases/$version.md"
   mkdir -p docs/releases
   if [[ ! -f $notes ]]; then
-    printf '# op-local %s\n\nDownload the macOS arm64 archive and checksum from this release. See the README for installation and run `op-local guide` for the embedded documentation.\n' "$version" > "$notes"
+    printf '# op-handoff %s\n\nDownload the macOS arm64 archive and checksum from this release. See the README for installation and run `op-handoff guide` for the embedded documentation.\n' "$version" > "$notes"
   fi
   printf '%s\n' "$version" > VERSION
   git add -- VERSION "$notes"
@@ -92,7 +92,7 @@ printf '%s %s\n' "$version" "$head" > "$lock/state"
 mv -f "$lock/state" "$pending"
 printf 'Release v%s from %s\n' "$version" "$head"
 
-receipt="dist/op-local_${version}.prepared"
+receipt="dist/op-handoff_${version}.prepared"
 if [[ ! -s $receipt || $(head -n 1 "$receipt") != "$head" ]]; then
   state=$(release_status "$version")
   [[ $state == missing || $state == draft:0 ]] || die 'restore the original prepared files before resuming a release with uploaded assets'

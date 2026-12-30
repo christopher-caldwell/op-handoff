@@ -4,10 +4,10 @@
          self.record.write_text(json.dumps(record) + "\n")
  
      def sign(self):
-+        # Opt-in: sign through op-local. Unset keeps the existing lookup path.
-+        alias = os.environ.get("OP_LOCAL_SIGNING_ALIAS")
++        # Opt-in: sign through op-handoff. Unset keeps the existing lookup path.
++        alias = os.environ.get("OP_HANDOFF_SIGNING_ALIAS")
 +        if alias:
-+            run("op-local", "with-file", alias, "--",
++            run("op-handoff", "with-file", alias, "--",
 +                "bash", "scripts/sign_release.sh", self.version, "{file}")
 +            return
          config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
