@@ -330,6 +330,10 @@ func TestHelpAndGuide(t *testing.T) {
 	if w.ok("version") != "op-local 9.9.9\n" {
 		t.Fatal("version")
 	}
+	if help := w.ok("guide", "--help"); !strings.Contains(help, "Usage: op-local guide") ||
+		!strings.Contains(help, "op-local guide agents quickstart") || !strings.Contains(help, "op-local guide signing with-file") {
+		t.Fatal("guide help should explain its own syntax and index the pages")
+	}
 	var index struct {
 		Version string
 		Topics  []guide.Page
@@ -358,10 +362,33 @@ func TestHelpAndGuide(t *testing.T) {
 		t.Fatal("unknown JSON guide topic should return one structured error on stderr")
 	}
 	w.expect(2, "guide", "--format", "xml")
-	// Every embedded file is indexed.
+	// Every embedded action page is indexed. index.md is the index introduction.
 	files, _ := filepath.Glob("../guide/docs/*.md")
-	if len(files) != len(index.Topics) {
+	if len(files)-1 != len(index.Topics) {
 		t.Fatalf("%d files, %d topics", len(files), len(index.Topics))
+	}
+}
+
+func TestGuideLeavesConfigUntouched(t *testing.T) {
+	w := newWorld(t)
+	path, err := config.Path()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.ok("guide", "--format", "json")
+	if _, err := os.Stat(filepath.Dir(path)); !errors.Is(err, os.ErrNotExist) {
+		t.Fatal("guide created a config directory", err)
+	}
+	if err := os.Mkdir(filepath.Dir(path), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	invalid := []byte("not a config")
+	if err := os.WriteFile(path, invalid, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	w.ok("guide", "agents", "quickstart")
+	if got, err := os.ReadFile(path); err != nil || !bytes.Equal(got, invalid) {
+		t.Fatal("guide changed the config", err)
 	}
 }
 

@@ -29,9 +29,16 @@ while read -r id; do
 done < <(run guide --format json | sed -n 's/.*"id": "\(.*\)",/\1/p')
 [[ $pages -ge 10 ]] || die "guide index is incomplete"
 index=$(run guide); printf '%s\n' "${index%%$'\n'*}"
+guide_help=$(run guide --help)
+[[ $guide_help == *'Usage: op-local guide'* && $guide_help == *'op-local guide agents quickstart'* ]] || die "guide help is not discoverable"
+[[ ! -e "$work/home/.config" ]] || die "the guide created configuration"
 run check --self-test
 code=0; run check --offline || code=$?
 [[ $code == 3 ]] || die "unconfigured check returned $code"
+mkdir -p "$work/home/.config/op-local"
+printf '%s\n' '{invalid' > "$work/home/.config/op-local/config.json"
+run guide agents quickstart >/dev/null || die "the guide depends on valid configuration"
+[[ "$(cat "$work/home/.config/op-local/config.json")" == '{invalid' ]] || die "the guide changed configuration"
 otool -L "$bin" | tail -n +2 | awk '{print $1}' | grep -vE '^(/usr/lib/|/System/Library/)' && die "non-system library linked"
 codesign --verify --strict "$bin"
 echo "verified: $pages guide pages, system libraries only"

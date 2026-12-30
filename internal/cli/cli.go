@@ -192,8 +192,13 @@ func Run(e *Env, argv []string) int {
 	}
 	if n := len(argv); n > 1 {
 		if i := slices.Index(argv, "--help"); i > 0 && !slices.Contains(argv[:i], "--") {
-			Help(e.Stdout, e.Version)
-			return ExitOK
+			if argv[0] != "guide" {
+				Help(e.Stdout, e.Version)
+				return ExitOK
+			}
+			fmt.Fprintln(e.Stdout, "Usage: op-local guide [topic [subtopic]] [--format markdown|json]")
+			fmt.Fprintln(e.Stdout)
+			argv = []string{"guide"}
 		}
 	}
 	cmd, in, err := Parse(argv)

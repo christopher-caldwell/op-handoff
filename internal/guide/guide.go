@@ -75,20 +75,17 @@ func Render(query, format, version string) (string, error) {
 		return encode(map[string]any{"schema": 1, "version": version, "tool": "op-local", "topics": matches})
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "# op-local %s guide\n\n", version)
+	if query == "" {
+		intro, err := body("index", version)
+		if err != nil {
+			return "", err
+		}
+		b.WriteString(intro)
+	} else {
+		fmt.Fprintf(&b, "# op-local %s guide · %s\n\n", version, query)
+	}
 	for _, p := range matches {
 		fmt.Fprintf(&b, "- `%s` - %s\n", p.Command, p.Summary)
-	}
-	if query == "" {
-		b.WriteString(`
-Start with ` + "`op-local guide agents quickstart`" + `.
-
-- Canonical: ` + "`op-local with-file smaller-talk -- minisign -S -s {file} -m app.dmg`" + `
-- Config: ` + "`${XDG_CONFIG_HOME:-~/.config}/op-local/config.json`" + `; tokens live only in the macOS Keychain
-- Unattended commands use a service-account token; grant, refresh and revoke need a person at the 1Password app
-- Exit codes: 0 ok, 1 failure, 2 usage, 3 config, 4 auth, 5 1Password, 6 refused; child status passes through
-- Add ` + "`--format json`" + ` for structured output
-`)
 	}
 	return b.String(), nil
 }
