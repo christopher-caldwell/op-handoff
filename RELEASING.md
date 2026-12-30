@@ -41,3 +41,12 @@ Record the commit and archive SHA-256 for the exact binary under test. A package
 Record fixture tests and live 1Password tests separately. Once both apps accept the integration on their release branches, use the next authorized releases to verify normal build gates, public downloads, and the updaters.
 
 Before publishing the utility, confirm the destination repository and its license. This repository has no project license yet.
+
+### macOS arm64 0.1.0 acceptance record
+
+Tested build `11a0e62` with archive SHA-256 `0582f766633261da44da856b88ece112e44f68e845c91fa39e28ec61c891265e`.
+
+- Clean-home installation, checksum failure, and all 13 embedded guide pages passed without language runtimes or `op` on `PATH` when running the installed binary.
+- The existing signing token retrieved both Documents through the SDK. Both apps' opt-in signing entry points signed disposable artifacts and verified against the tracked public keys, including Smaller Talk's speech helper. A missing alias stopped signing and the temporary key files were removed. The SDK path used the service account without a desktop approval prompt.
+- Live desktop approval granted one concealed field into a disposable vault. A repeat reused the item, refresh updated that item, and the separate read-only agent token used the refreshed field. After revoke the still-valid agent token could no longer read the item. The test vault, source item, and local Keychain entry were deleted. The temporary account had a one-hour expiry and access only to the deleted vault.
+- The opt-in integration changes were exercised in disposable checkouts. Application release publication, public downloads, and updater runs are covered by the next authorized releases after integration.
