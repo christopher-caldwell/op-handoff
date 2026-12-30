@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"op-local/internal/config"
+	"op-local/internal/vault"
 )
 
 func runCheck(e *Env, in *invocation) error {
@@ -40,6 +41,10 @@ func runCheck(e *Env, in *invocation) error {
 		profile config.Profile
 	}{{"signing", c.Signing}, {"agent", c.Agent}} {
 		if p.profile.KeychainService == "" {
+			if p.name == "agent" && c.AgentVault != "" {
+				report("agent token", fail(ExitAuth, "not enrolled; run: op-local setup token --profile agent"), "")
+				continue
+			}
 			fmt.Fprintf(e.Stdout, "--    %s token: not configured\n", p.name)
 			continue
 		}
@@ -65,10 +70,11 @@ func runCheck(e *Env, in *invocation) error {
 		if p.name == "signing" {
 			for _, alias := range slices.Sorted(maps.Keys(c.Documents)) {
 				d := c.Documents[alias]
-				item, err := s.Get(ctx, d.Vault, d.Item)
-				if err == nil && item.DocumentName == "" {
-					err = fail(ExitRemote, "the item is not a Document")
+				_, data, err := s.ReadDocument(ctx, d.Vault, d.Item)
+				if err == nil && len(data) == 0 {
+					err = fail(ExitRemote, "the Document is empty")
 				}
+				clear(data)
 				report("document "+alias, wrap(ExitRemote, err), "readable")
 			}
 		} else {
@@ -100,11 +106,10 @@ func runCheck(e *Env, in *invocation) error {
 // selfTest proves the embedded SDK core loads. It needs no network,
 // credentials or 1Password, and does not prove that authentication works.
 func selfTest(e *Env) error {
-	_, err := e.ServiceAccount(context.Background(), "ops_invalid", e.Version)
-	if err == nil {
-		return fail(ExitFailure, "the SDK core accepted a malformed token")
+	if err := vault.CheckEmbeddedCore(context.Background(), e.Version); err != nil {
+		return wrap(ExitFailure, err)
 	}
-	fmt.Fprintf(e.Stdout, "ok    embedded SDK core loaded and rejected a malformed token: %v\n", err)
+	fmt.Fprintln(e.Stdout, "ok    embedded SDK core loaded and rejected a malformed token")
 	state := "not found (needed only for operator commands and --desktop)"
 	if e.DesktopLibrary() {
 		state = "present (approval not tested)"

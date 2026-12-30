@@ -187,6 +187,12 @@ func TestTokenEnrollment(t *testing.T) {
 	w.stdin = "ops_wide"
 	w.expect(6, "setup", "token", "--profile", "signing", "--token-stdin", "--replace-token")
 	w.expect(6, "setup", "token", "--profile", "agent", "--token-stdin", "--replace-token")
+	w.state.Access["ops_unrelated_signing"] = []string{fixture.SigningVault, fixture.WorkVault}
+	w.stdin = "ops_unrelated_signing"
+	w.expect(6, "setup", "token", "--profile", "signing", "--token-stdin", "--replace-token")
+	w.state.Access["ops_unrelated_agent"] = []string{fixture.AgentVaultID, fixture.WorkVault}
+	w.stdin = "ops_unrelated_agent"
+	w.expect(6, "setup", "token", "--profile", "agent", "--token-stdin", "--replace-token")
 	// An existing item is never silently overwritten.
 	w.expect(6, "setup", "token", "--profile", "signing", "--token-stdin")
 	if w.tokens["Signing Item"] != fixture.SigningToken {
@@ -211,6 +217,11 @@ func TestCheck(t *testing.T) {
 	w.state.Access[fixture.SigningToken] = []string{fixture.SigningVault, fixture.AgentVaultID}
 	w.expect(6, "check")
 	w.ok("check", "--offline")
+	w.state.Access[fixture.SigningToken] = []string{fixture.SigningVault}
+	w.state.Items[fixture.SigningVault][0].Data = nil
+	if out := w.expect(5, "check"); !strings.Contains(out, "Document is empty") {
+		t.Fatal("check reported an empty Document as readable")
+	}
 }
 
 func TestGrantLifecycle(t *testing.T) {
@@ -341,6 +352,11 @@ func TestHelpAndGuide(t *testing.T) {
 	}
 	w.ok("guide", "grants")
 	w.expect(2, "guide", "nope")
+	code, out, diagnostic := w.run("guide", "nope", "--format", "json")
+	var problem struct{ Error string }
+	if code != 2 || out != "" || json.Unmarshal([]byte(diagnostic), &problem) != nil || problem.Error == "" {
+		t.Fatal("unknown JSON guide topic should return one structured error on stderr")
+	}
 	w.expect(2, "guide", "--format", "xml")
 	// Every embedded file is indexed.
 	files, _ := filepath.Glob("../guide/docs/*.md")

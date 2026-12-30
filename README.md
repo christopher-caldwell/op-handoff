@@ -6,13 +6,13 @@ A small macOS (Apple Silicon) CLI that uses 1Password Documents and single API f
 ## Install
 
 ```bash
-shasum -a 256 -c op-local_0.1.0_darwin_arm64.tar.gz.sha256
-tar -xzf op-local_0.1.0_darwin_arm64.tar.gz
-mkdir -p ~/.local/bin
-install -m 0755 op-local_0.1.0_darwin_arm64/op-local ~/.local/bin/op-local
+shasum -a 256 -c op-local_0.1.0_darwin_arm64.tar.gz.sha256 &&
+  tar -xzf op-local_0.1.0_darwin_arm64.tar.gz &&
+  mkdir -p "$HOME/.local/bin" &&
+  install -m 0755 op-local_0.1.0_darwin_arm64/op-local "$HOME/.local/bin/op-local"
 ```
 
-The binary is ad-hoc signed and not notarized; `op-local guide install macos` covers Gatekeeper.
+The binary is ad-hoc signed. If Gatekeeper blocks the first run, see [Apple's instructions for opening trusted software](https://support.apple.com/en-us/102445).
 
 ## Use
 

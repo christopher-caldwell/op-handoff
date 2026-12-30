@@ -103,30 +103,31 @@ func selectItem(ctx context.Context, s vault.Store, vaultID, sel string) (string
 	return found[0], nil
 }
 
-// scopeProblem reports a token that can see vaults belonging to the other role.
+// scopeProblem checks the complete vault allowlist before enrolling a token.
 func scopeProblem(c *config.Config, profile string, visible []vault.Vault) error {
-	sees := func(id string) bool {
-		return slices.ContainsFunc(visible, func(v vault.Vault) bool { return v.ID == id })
-	}
+	allowed := map[string]bool{}
 	switch profile {
 	case "signing":
-		if c.AgentVault != "" && sees(c.AgentVault) {
-			return fail(ExitRefused, "the signing token can access the agent vault; issue a signing token without it")
-		}
 		for _, d := range c.Documents {
-			if !sees(d.Vault) {
-				return fail(ExitAuth, "the signing token cannot access a configured document vault")
-			}
+			allowed[d.Vault] = true
+		}
+		if len(allowed) == 0 {
+			return fail(ExitConfig, "import a signing Document lookup before enrolling its token")
 		}
 	case "agent":
-		for _, d := range c.Documents {
-			if sees(d.Vault) {
-				return fail(ExitRefused, "the agent token can access a signing vault; issue a token limited to the agent vault")
-			}
+		if c.AgentVault == "" {
+			return fail(ExitConfig, "configure the destination vault with setup agent-vault before enrolling its token")
 		}
-		if c.AgentVault != "" && !sees(c.AgentVault) {
-			return fail(ExitAuth, "the agent token cannot access the agent vault")
+		allowed[c.AgentVault] = true
+	}
+	for _, v := range visible {
+		if !allowed[v.ID] {
+			return fail(ExitRefused, "the %s token can access an unrelated vault; issue a token limited to the configured vaults", profile)
 		}
+		delete(allowed, v.ID)
+	}
+	if len(allowed) != 0 {
+		return fail(ExitAuth, "the %s token cannot access a configured vault", profile)
 	}
 	return nil
 }

@@ -19,6 +19,15 @@ func NewServiceAccount(ctx context.Context, token, version string) (Store, error
 	return newStore(ctx, []string{token}, op.WithServiceAccountToken(token), op.WithIntegrationInfo("op-local", version))
 }
 
+// CheckEmbeddedCore expects the pinned SDK's local decode error for a malformed token.
+func CheckEmbeddedCore(ctx context.Context, version string) error {
+	_, err := NewServiceAccount(ctx, "ops_invalid", version)
+	if err == nil || !strings.Contains(err.Error(), "service account token base64 decoding failed") {
+		return errors.New("the embedded SDK did not return the expected token validation error")
+	}
+	return nil
+}
+
 // NewDesktop asks the 1Password desktop app for approval.
 func NewDesktop(ctx context.Context, account, version string) (Store, error) {
 	return newStore(ctx, []string{account}, op.WithDesktopAppIntegration(account), op.WithIntegrationInfo("op-local", version))

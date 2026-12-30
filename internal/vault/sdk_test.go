@@ -9,11 +9,9 @@ import (
 
 // Loads the real embedded core. A malformed token fails locally, with no network.
 func TestEmbeddedCoreLoads(t *testing.T) {
-	_, err := NewServiceAccount(context.Background(), "ops_invalid", "test")
-	if err == nil {
-		t.Fatal("expected a token error")
+	if err := CheckEmbeddedCore(context.Background(), "test"); err != nil {
+		t.Fatal(err)
 	}
-	t.Log(err)
 }
 
 func TestRedaction(t *testing.T) {

@@ -43,14 +43,15 @@ type Env struct {
 }
 
 type exitError struct {
-	code int
-	err  error
+	code     int
+	err      error
+	reported bool
 }
 
 func (e *exitError) Error() string { return e.err.Error() }
 
 func fail(code int, format string, a ...any) error {
-	return &exitError{code, fmt.Errorf(format, a...)}
+	return &exitError{code: code, err: fmt.Errorf(format, a...)}
 }
 
 func wrap(code int, err error) error {
@@ -61,7 +62,7 @@ func wrap(code int, err error) error {
 	if errors.As(err, &e) {
 		return err
 	}
-	return &exitError{code, err}
+	return &exitError{code: code, err: err}
 }
 
 // Command describes one CLI form. Help text and documentation tests use it.
@@ -88,7 +89,7 @@ func Commands() []Command {
 	return []Command{
 		{Name: "guide", Usage: "guide [topic [subtopic]] [--format markdown|json]", Summary: "Read the built-in documentation (start here)", Args: -1, Flags: map[string]bool{"format": v}, run: runGuide},
 		{Name: "setup import", Usage: "setup import <alias> --lookup <file> [--keychain-service <name>] [--replace]", Summary: "Add a document alias from a four-line lookup file", Args: 1, Flags: map[string]bool{"lookup": v, "keychain-service": v, "replace": b}, run: runImport},
-		{Name: "setup token", Usage: "setup token --profile signing|agent [--keychain-service <name>] [--token-stdin] [--replace-token] [--no-verify]", Summary: "Enroll this Mac with an existing service-account token", Flags: map[string]bool{"profile": v, "keychain-service": v, "token-stdin": b, "replace-token": b, "no-verify": b}, run: runToken},
+		{Name: "setup token", Usage: "setup token --profile signing|agent [--keychain-service <name>] [--token-stdin] [--replace-token]", Summary: "Enroll this Mac with an existing service-account token", Flags: map[string]bool{"profile": v, "keychain-service": v, "token-stdin": b, "replace-token": b}, run: runToken},
 		{Name: "setup account", Usage: "setup account --account <name>", Summary: "Set the 1Password desktop account for operator commands", Flags: map[string]bool{"account": v}, run: runAccount},
 		{Name: "setup agent-vault", Usage: "setup agent-vault --vault <name-or-id>", Summary: "Choose the custom vault that receives granted fields", Flags: map[string]bool{"vault": v}, run: runAgentVault},
 		{Name: "check", Usage: "check [--offline] [--self-test]", Summary: "Report safe status for this Mac", Flags: map[string]bool{"offline": b, "self-test": b}, run: runCheck},
@@ -206,10 +207,13 @@ func Run(e *Env, argv []string) int {
 	if errors.As(err, &child) {
 		return child.code
 	}
-	fmt.Fprintf(e.Stderr, "op-local: %v\n", err)
 	var x *exitError
 	if errors.As(err, &x) {
+		if !x.reported {
+			fmt.Fprintf(e.Stderr, "op-local: %v\n", err)
+		}
 		return x.code
 	}
+	fmt.Fprintf(e.Stderr, "op-local: %v\n", err)
 	return ExitFailure
 }

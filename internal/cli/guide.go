@@ -19,7 +19,9 @@ func runGuide(e *Env, in *invocation) error {
 	out, err := guide.Render(strings.Join(in.args, " "), format, e.Version)
 	if err != nil {
 		if format == "json" {
-			_ = json.NewEncoder(e.Stderr).Encode(map[string]string{"error": err.Error()})
+			if json.NewEncoder(e.Stderr).Encode(map[string]string{"error": err.Error()}) == nil {
+				return &exitError{code: ExitUsage, err: err, reported: true}
+			}
 		}
 		return fail(ExitUsage, "%v", err)
 	}

@@ -13,5 +13,5 @@
 - Tokens are stored as generic passwords under your macOS username, read and written with
   `/usr/bin/security`, and never passed as process arguments.
 - Desktop approval is per process, so each operator command may prompt.
-- `check` and `setup token` refuse a signing token that can see the agent vault, and an agent token that can
-  see a signing vault. They cannot confirm a token is read-only: set that when you create the service account.
+- `check` and `setup token` require the token to reach exactly its configured vaults. Select **Read Items**
+  when you create the service account. The SDK reports which vaults it can access.

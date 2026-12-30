@@ -147,19 +147,17 @@ func runToken(e *Env, in *invocation) error {
 			}
 		}
 	}
-	if !in.has("no-verify") {
-		ctx := context.Background()
-		s, err := e.ServiceAccount(ctx, token, e.Version)
-		if err != nil {
-			return fail(ExitAuth, "1Password rejected the token: %v", err)
-		}
-		visible, err := s.Vaults(ctx)
-		if err != nil {
-			return wrap(ExitRemote, err)
-		}
-		if err := scopeProblem(c, profile, visible); err != nil {
-			return err
-		}
+	ctx := context.Background()
+	s, err := e.ServiceAccount(ctx, token, e.Version)
+	if err != nil {
+		return fail(ExitAuth, "1Password rejected the token: %v", err)
+	}
+	visible, err := s.Vaults(ctx)
+	if err != nil {
+		return wrap(ExitRemote, err)
+	}
+	if err := scopeProblem(c, profile, visible); err != nil {
+		return err
 	}
 	if store {
 		if err := e.Tokens.Set(service, token, replace); err != nil {
@@ -174,11 +172,7 @@ func runToken(e *Env, in *invocation) error {
 	if !store {
 		how = "using the existing Keychain item (unchanged)"
 	}
-	verified := "verified with 1Password"
-	if in.has("no-verify") {
-		verified = "NOT verified"
-	}
-	fmt.Fprintf(e.Stdout, "%s token enrolled: %s; %s\n", profile, how, verified)
+	fmt.Fprintf(e.Stdout, "%s token enrolled: %s; verified with 1Password\n", profile, how)
 	return nil
 }
 
